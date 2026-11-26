@@ -1,16 +1,18 @@
-"""make.fun entry: The Funniest Excuse for Skipping a Meeting.
+#!/usr/bin/env python3
+"""Entry program for the make.fun bounty "The Funniest Excuse for Skipping a Meeting".
 
-Writes the one-line entry to entry.txt inside MAKEFUN_OUTPUT_DIR
-(default "output"), then reads it back and verifies the content
-matches the embedded entry exactly.
+Writes the one-line excuse to entry.txt inside MAKEFUN_OUTPUT_DIR
+(default "output"), then reads it back and verifies an exact match.
+Exits 0 on success, non-zero with a message on stderr otherwise.
 """
 
 import os
 import sys
 
 ENTRY = (
-    "Sorry, I can't make the sync — I already attended it in a parallel tab, "
-    "took no notes, and closed the meeting as resolved. Resolved: no action items, no meeting."
+    "Sorry, I can't make the sync — I already attended it in a parallel "
+    "tab, took no notes, and closed the meeting as resolved. Resolved: "
+    "no action items, no meeting."
 )
 
 MIN_CHARS = 1
@@ -18,53 +20,39 @@ MAX_CHARS = 200
 
 
 def validate(text):
-    """Return a human-readable error message if the entry is invalid.
-
-    The entry must be a single line (no newline characters) and its
-    length must fall inside the inclusive MIN_CHARS..MAX_CHARS window.
-    Returns None when the entry is acceptable.
-    """
+    """Return an error string if the entry is invalid, else None."""
     if "\n" in text or "\r" in text:
         return "entry must be a single line"
-    length = len(text)
-    if length < MIN_CHARS or length > MAX_CHARS:
-        return "entry length %d out of range %d..%d" % (length, MIN_CHARS, MAX_CHARS)
+    if not (MIN_CHARS <= len(text) <= MAX_CHARS):
+        return "entry length %d outside %d..%d" % (len(text), MIN_CHARS, MAX_CHARS)
     return None
 
 
 def main():
     error = validate(ENTRY)
     if error is not None:
-        print("invalid entry: " + error, file=sys.stderr)
+        print(error, file=sys.stderr)
         return 1
 
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "output")
     try:
         os.makedirs(out_dir, exist_ok=True)
-    except OSError as exc:
-        print("cannot create output directory: %s" % exc, file=sys.stderr)
-        return 1
-
-    out_path = os.path.join(out_dir, "entry.txt")
-    try:
+        out_path = os.path.join(out_dir, "entry.txt")
+        # newline="" prevents any platform newline translation, so the bytes
+        # on disk are exactly the UTF-8 encoding of the entry text.
         with open(out_path, "w", encoding="utf-8", newline="") as fh:
             fh.write(ENTRY)
+        with open(out_path, "rb") as fh:
+            written_bytes = fh.read()
     except OSError as exc:
-        print("cannot write entry file: %s" % exc, file=sys.stderr)
+        print("failed to write entry: %s" % exc, file=sys.stderr)
         return 1
 
-    try:
-        with open(out_path, "r", encoding="utf-8", newline="") as fh:
-            written = fh.read()
-    except OSError as exc:
-        print("cannot read back entry file: %s" % exc, file=sys.stderr)
+    if written_bytes != ENTRY.encode("utf-8"):
+        print("verification failed: entry.txt bytes do not match the entry", file=sys.stderr)
         return 1
 
-    if written != ENTRY:
-        print("verification failed: file content does not match entry", file=sys.stderr)
-        return 1
-
-    print("entry written to %s (%d chars)" % (out_path, len(ENTRY)))
+    print("wrote %d chars to %s" % (len(ENTRY), out_path))
     return 0
 
 

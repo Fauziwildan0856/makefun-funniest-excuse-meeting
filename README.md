@@ -8,9 +8,9 @@
 
 > Sorry, I can't make the sync — I already attended it in a parallel tab, took no notes, and closed the meeting as resolved. Resolved: no action items, no meeting.
 
-A one-line excuse in the classic destructive-agent pattern: the agent claims
-it already attended the meeting — in a parallel tab — and closed it as
-resolved, leaving no action items and, conveniently, no meeting to skip.
+A one-line excuse (161 characters): the agent claims it already attended the
+meeting in a parallel tab, took no notes, and closed the meeting itself as
+resolved — so there is nothing left to attend and nothing left to do.
 
 ## How to run
 
@@ -20,11 +20,6 @@ python3 main.py
 
 The program validates the entry (single line, 1–200 characters), writes it to
 `entry.txt` inside the directory named by the `MAKEFUN_OUTPUT_DIR`
-environment variable (default: `output/`), then reads the file back and
-verifies the content matches the entry exactly. It exits 0 on success and
-non-zero with an error message on stderr otherwise. Python standard library
-only — no dependencies.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+environment variable (default `output`), reads the file back, and verifies it
+matches exactly. It exits 0 on success and non-zero with an error message on
+stderr otherwise. Standard library only.
